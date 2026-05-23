@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>לבבות מדברים - חינוך חברתי רגשי לגיל הרך</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Varela Round & Rubik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Varela+Round&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Varela Round', 'Rubik', sans-serif;
+            background-color: #F8FAFC;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        
+        /* אנימציות עדינות */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-5deg); }
+            75% { transform: translateX(5px) rotate(5deg); }
+        }
+        .animate-shake { animation: shake 0.5s ease-in-out; }
+
+        @keyframes tear-drop {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(20px) scale(0.5); opacity: 0; }
+        }
+        .animate-tear { animation: tear-drop 1.5s infinite; }
+
+        /* מעברי מסכים רכים */
+        .screen-fade { transition: opacity 0.4s ease, transform 0.4s ease; }
+        .hidden-screen { display: none; opacity: 0; transform: scale(0.98); }
+        .active-screen { display: flex; opacity: 1; transform: scale(1); }
+
+        /* כפתורים וכרטיסיות נגישות */
+        .btn-friendly {
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+        .btn-friendly:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+        }
+        
+        /* אזור הציור הדינמי */
+        .scene-container {
+            width: 100%;
+            max-width: 500px;
+            height: 280px;
+            margin: 0 auto;
+            border-radius: 2rem;
+            background-color: #FFFFFF;
+            border: 4px solid #E2E8F0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* תיבת הקראת סיפור */
+        .story-text-box {
+            background-color: #FFFFFF;
+            border: 3px solid #E0E7FF;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            text-align: right;
+            margin-top: 1rem;
+        }
+        .story-text-box::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            right: 30px;
+            width: 30px;
+            height: 30px;
+            background-color: #E0E7FF;
+            transform: rotate(45deg);
+            z-index: 0;
+        }
+        .story-text-content {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-2 sm:p-4 text-slate-700">
+
+    <!-- HEADER -->
+    <header class="w-full max-w-4xl flex justify-between items-center mb-4 bg-white/90 backdrop-blur-md p-3 rounded-3xl shadow-sm border-2 border-slate-100 shrink-0">
+        <button onclick="goToScreen('welcome')" class="flex items-center gap-2 group focus:outline-none bg-pink-50 p-2 rounded-2xl hover:bg-pink-100 transition-colors">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm">
+                <i data-lucide="heart" class="w-6 h-6 text-pink-500 fill-pink-400 animate-pulse-soft"></i>
+            </div>
+            <span class="font-bold text-lg text-pink-600 hidden sm:inline pr-1">לבבות מדברים</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+            <button onclick="openAdultModal()" class="px-4 py-2 text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-2xl transition-colors flex items-center gap-2 border-2 border-indigo-100">
+                <i data-lucide="info" class="w-5 h-5"></i>
+                <span class="hidden xs:inline">הדרכה למבוגר</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="w-full max-w-4xl bg-white rounded-[2.5rem] shadow-xl border-4 border-slate-200 flex-grow flex flex-col overflow-hidden relative min-h-[600px] mb-4">
+        
+        <!-- SCREEN 1: Welcome -->
+        <section id="screen-welcome" class="screen-fade active-screen flex-col h-full p-6 sm:p-10 justify-center items-center text-center">
+            <div class="flex justify-center gap-4 mb-8">
+                <div class="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center animate-float">
+                    <i data-lucide="heart" class="w-12 h-12 text-pink-500 fill-pink-400"></i>
+                </div>
+                <div class="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center animate-float" style="animation-delay: 0.5s">
+                    <i data-lucide="smile" class="w-16 h-16 text-indigo-500"></i>
+                </div>
+            </div>
+            <h1 class="text-5xl sm:text-6xl font-black text-slate-800 mb-6">לבבות מדברים</h1>
+            <p class="text-2xl text-slate-600 font-medium mb-12 max-w-lg leading-relaxed">
+                ספר משחק אינטראקטיבי שעוזר לנו להבין ולדבר על רגשות. <br><span class="text-lg text-slate-400 mt-2 block">(מומלץ למשחק משותף הורה וילד)</span>
+            </p>
+            
+            <button onclick="goToScreen('character-selection')" class="btn-friendly w-full max-w-sm py-5 px-8 bg-pink-500 text-white font-black text-3xl rounded-[2rem] border-b-[6px] border-pink-700 hover:bg-pink-400 focus:outline-none flex justify-center items-center gap-3 mx-auto">
+                להתחיל לשחק <i data-lucide="play" class="w-8 h-8 fill-white"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 2: Character Selection -->
+        <section id="screen-character-selection" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-800">עם מי נשחק היום?</h2>
+                <p class="text-xl text-slate-500 mt-2">בחרו את החבר או החברה לסיפור.</p>
+            </div>
+
+            <!-- Character Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 flex-grow content-center" id="char-selection-grid">
+                <!-- ימולא דינמית דרך JS -->
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Story Selection -->
+        <section id="screen-story-selection" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-800">איזה סיפור נבחר?</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 flex-grow content-start overflow-y-auto pb-4">
+                
+                <!-- Story 1: Tower -->
+                <button onclick="selectStory('tower')" class="btn-friendly bg-teal-50 hover:bg-teal-100 border-4 border-teal-200 rounded-[2rem] p-6 text-right flex flex-col justify-between focus:outline-none group transition-colors">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="toy-brick" class="w-10 h-10 text-teal-500 fill-teal-100"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-2xl text-teal-800 mb-1">המגדל נפל</h3>
+                        <p class="text-teal-600 font-bold text-md">מה קורה כשהיצירה נהרסת?</p>
+                    </div>
+                </button>
+
+                <!-- Story 2: Toy -->
+                <button onclick="selectStory('toy')" class="btn-friendly bg-rose-50 hover:bg-rose-100 border-4 border-rose-200 rounded-[2rem] p-6 text-right flex flex-col justify-between focus:outline-none group transition-colors">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="car" class="w-10 h-10 text-rose-500 fill-rose-100"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-2xl text-rose-800 mb-1">חטפו לי</h3>
+                        <p class="text-rose-600 font-bold text-md">כשחבר לוקח משחק בלי לבקש.</p>
+                    </div>
+                </button>
+
+                <!-- Story 3: Sandbox -->
+                <button onclick="selectStory('sandbox')" class="btn-friendly bg-amber-50 hover:bg-amber-100 border-4 border-amber-200 rounded-[2rem] p-6 text-right flex flex-col justify-between focus:outline-none group transition-colors">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="users" class="w-10 h-10 text-amber-500 fill-amber-100"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-2xl text-amber-800 mb-1">לא משתפים אותי</h3>
+                        <p class="text-amber-600 font-bold text-md">קושי להצטרף למשחק בחצר.</p>
+                    </div>
+                </button>
+
+                <!-- Story 4: Slide -->
+                <button onclick="selectStory('slide')" class="btn-friendly bg-sky-50 hover:bg-sky-100 border-4 border-sky-200 rounded-[2rem] p-6 text-right flex flex-col justify-between focus:outline-none group transition-colors">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <svg class="w-10 h-10 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M6 18v-4"/><path d="M10 14v-4"/><path d="M14 10V6"/><path d="M18 6V2"/><path d="M4 18l14-14"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-2xl text-sky-800 mb-1">עקפו אותי</h3>
+                        <p class="text-sky-600 font-bold text-md">המתנה בתור למגלשה.</p>
+                    </div>
+                </button>
+
+                <!-- Story 5: Drawing -->
+                <button onclick="selectStory('drawing')" class="btn-friendly bg-purple-50 hover:bg-purple-100 border-4 border-purple-200 rounded-[2rem] p-6 text-right flex flex-col justify-between focus:outline-none group transition-colors">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="palette" class="w-10 h-10 text-purple-500 fill-purple-100"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-2xl text-purple-800 mb-1">הרסו לי את הציור</h3>
+                        <p class="text-purple-600 font-bold text-md">כשמשהו אישי שעשינו נפגע בטעות.</p>
+                    </div>
+                </button>
+
+                <!-- Story 6: Laugh -->
+                <button onclick="selectStory('laugh')" class="btn-friendly bg-indigo-50 hover:bg-indigo-100 border-4 border-indigo-200 rounded-[2rem] p-6 text-right flex flex-col justify-between focus:outline-none group transition-colors">
+                    <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+                        <i data-lucide="frown" class="w-10 h-10 text-indigo-500 fill-indigo-100"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-2xl text-indigo-800 mb-1">צחקו עליי</h3>
+                        <p class="text-indigo-600 font-bold text-md">כשילדים אחרים לועגים וצוחקים בחצר.</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: Story Intro -->
+        <section id="screen-story-intro" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div id="scene-intro" class="scene-container mb-2 bg-indigo-50/50"></div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center">
+                <div class="story-text-content">
+                    <p id="story-intro-text" class="text-2xl sm:text-3xl font-medium text-slate-800 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('story-event')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-indigo-500 text-white font-black text-2xl rounded-2xl border-b-[6px] border-indigo-700 flex justify-center items-center gap-2">
+                המשך <i data-lucide="arrow-left-circle" class="w-8 h-8 fill-indigo-600"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 5: Story Event -->
+        <section id="screen-story-event" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div id="scene-event" class="scene-container mb-2 bg-rose-50 border-rose-200"></div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center !border-rose-200">
+                <div class="story-text-content">
+                    <p id="story-event-text" class="text-2xl sm:text-3xl font-medium text-rose-800 leading-relaxed font-bold"></p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('emotion-question')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-rose-500 text-white font-black text-2xl rounded-2xl border-b-[6px] border-rose-700 flex justify-center items-center gap-2">
+                המשך <i data-lucide="arrow-left-circle" class="w-8 h-8 fill-rose-600"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 6: Emotion Question -->
+        <section id="screen-emotion-question" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 id="emotion-prompt-text" class="text-3xl sm:text-4xl font-black text-slate-800">
+                    מה [שם] מרגיש/ה עכשיו?
+                </h2>
+                <p class="text-xl text-slate-500 mt-2">שאלו את הילד/ה ובחרו יחד.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 flex-grow content-center">
+                <button onclick="selectEmotion('anger', 'נכון, כעס. זה ממש מכעיס שזה קורה.')" class="emotion-btn btn-friendly bg-white border-4 border-slate-200 hover:border-rose-400 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-24 h-24 bg-rose-100 rounded-full flex items-center justify-center text-6xl group-hover:scale-110 transition-transform">😡</div>
+                    <span class="font-black text-2xl text-slate-700">כעס</span>
+                </button>
+                <button onclick="selectEmotion('sadness', 'נכון, עצב. זה מעציב מאוד כשהדברים לא מסתדרים.')" class="emotion-btn btn-friendly bg-white border-4 border-slate-200 hover:border-sky-400 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-24 h-24 bg-sky-100 rounded-full flex items-center justify-center text-6xl group-hover:scale-110 transition-transform">😢</div>
+                    <span class="font-black text-2xl text-slate-700">עצב</span>
+                </button>
+                <button onclick="selectEmotion('confusion', 'הפתעה ובלבול. לפעמים אנחנו לא מבינים למה זה קרה.')" class="emotion-btn btn-friendly bg-white border-4 border-slate-200 hover:border-purple-400 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-24 h-24 bg-purple-100 rounded-full flex items-center justify-center text-6xl group-hover:scale-110 transition-transform">😲</div>
+                    <span class="font-black text-2xl text-slate-700">הפתעה</span>
+                </button>
+                <button onclick="selectEmotion('joy', 'פחות מתאים כאן. בואו נחשוב שוב, זה לא נעים כשזה קורה.')" class="emotion-btn btn-friendly bg-white border-4 border-slate-200 hover:border-amber-400 rounded-[2rem] p-6 flex flex-col items-center gap-4 group">
+                    <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center text-6xl group-hover:scale-110 transition-transform">😊</div>
+                    <span class="font-black text-2xl text-slate-700">שמחה</span>
+                </button>
+            </div>
+
+            <div id="emotion-feedback" class="text-center font-bold text-2xl text-indigo-700 bg-indigo-50 p-4 rounded-2xl border-2 border-indigo-200 hidden mb-6"></div>
+
+            <div id="emotion-next-step" class="mt-auto hidden flex-col items-center gap-4">
+                <button onclick="goToScreen('action-question')" class="btn-friendly w-full max-w-sm py-4 px-8 bg-indigo-500 text-white font-black text-2xl rounded-2xl border-b-[6px] border-indigo-700">
+                    המשך לשלב הבא
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 7: Action Question -->
+        <section id="screen-action-question" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-800">מה אפשר לעשות עכשיו?</h2>
+                <p class="text-xl text-slate-500 mt-2">בחרו יחד עם הילד/ה איך כדאי להגיב.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 flex-grow content-center">
+                <button onclick="selectAction('shout')" class="btn-friendly bg-white border-4 border-rose-200 hover:bg-rose-50 rounded-[2rem] p-6 flex flex-col items-center justify-center gap-4 text-center">
+                    <div class="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center text-rose-600 mb-2">
+                        <i data-lucide="volume-2" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="font-black text-2xl text-rose-800">לצעוק עליו</h4>
+                </button>
+
+                <button onclick="selectAction('push')" class="btn-friendly bg-white border-4 border-orange-200 hover:bg-orange-50 rounded-[2rem] p-6 flex flex-col items-center justify-center gap-4 text-center">
+                    <div class="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 mb-2">
+                        <i data-lucide="hand" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="font-black text-2xl text-orange-800">לדחוף אותו</h4>
+                </button>
+
+                <button onclick="selectAction('words')" class="btn-friendly bg-white border-4 border-teal-200 hover:bg-teal-50 rounded-[2rem] p-6 flex flex-col items-center justify-center gap-4 text-center">
+                    <div class="w-20 h-20 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 mb-2">
+                        <i data-lucide="message-circle-heart" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="font-black text-2xl text-teal-800">להגיד שזה מפריע</h4>
+                </button>
+
+                <button onclick="selectAction('help')" class="btn-friendly bg-white border-4 border-sky-200 hover:bg-sky-50 rounded-[2rem] p-6 flex flex-col items-center justify-center gap-4 text-center">
+                    <div class="w-20 h-20 bg-sky-100 rounded-full flex items-center justify-center text-sky-600 mb-2">
+                        <i data-lucide="users" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="font-black text-2xl text-sky-800">לבקש עזרה ממבוגר</h4>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 8: Consequence -->
+        <section id="screen-consequence" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div id="scene-consequence" class="scene-container mb-4"></div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center">
+                <div class="story-text-content">
+                    <p id="consequence-text" class="text-2xl sm:text-3xl font-medium text-slate-800 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Reflection box for impulsive actions -->
+            <div id="consequence-reflection" class="w-full max-w-2xl mt-6 bg-slate-50 border-4 border-slate-200 p-6 rounded-[2rem] hidden text-center">
+                <p class="font-bold text-2xl text-slate-800 mb-6">האם זה עזר לפתור את הבעיה?</p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="answerReflection('no')" class="btn-friendly py-3 px-8 bg-white border-2 border-slate-300 hover:bg-slate-100 rounded-xl font-bold text-xl text-slate-700">לא</button>
+                    <button onclick="answerReflection('yes')" class="btn-friendly py-3 px-8 bg-white border-2 border-slate-300 hover:bg-slate-100 rounded-xl font-bold text-xl text-slate-700">כן</button>
+                </div>
+            </div>
+
+            <button id="consequence-next-btn" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-indigo-500 text-white font-black text-2xl rounded-2xl border-b-[6px] border-indigo-700 hidden">
+                ננסה משהו אחר
+            </button>
+        </section>
+
+        <!-- SCREEN 9: Try Again -->
+        <section id="screen-try-again" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-800">מה אפשר לעשות במקום?</h2>
+                <p class="text-xl text-slate-500 mt-2">בואו נחשוב על פתרון שעוזר לכולם.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 flex-grow content-center max-w-2xl mx-auto w-full">
+                <button onclick="goToBetterOutcome('words')" class="btn-friendly bg-teal-50 border-4 border-teal-200 hover:bg-teal-100 rounded-[2rem] p-6 flex items-center gap-6">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-teal-600 shrink-0">
+                        <i data-lucide="message-square" class="w-8 h-8"></i>
+                    </div>
+                    <span class="font-black text-2xl text-teal-800 text-right">להשתמש במילים ולהגיד: "זה לא נעים לי, עצור!"</span>
+                </button>
+
+                <button onclick="goToBetterOutcome('help')" class="btn-friendly bg-sky-50 border-4 border-sky-200 hover:bg-sky-100 rounded-[2rem] p-6 flex items-center gap-6">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-sky-600 shrink-0">
+                        <i data-lucide="user-check" class="w-8 h-8"></i>
+                    </div>
+                    <span class="font-black text-2xl text-sky-800 text-right">ללכת למבוגר ולבקש עזרה לפתור את הבעיה יחד.</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 10: Better Outcome (Resolution) -->
+        <section id="screen-better-outcome" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 items-center">
+            <div id="scene-resolution" class="scene-container mb-4 bg-emerald-50 border-emerald-200"></div>
+            
+            <div class="story-text-box w-full max-w-2xl flex-grow flex flex-col justify-center !border-emerald-200">
+                <div class="story-text-content">
+                    <p id="better-outcome-text" class="text-2xl sm:text-3xl font-bold text-emerald-800 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <button onclick="goToScreen('child-summary')" class="btn-friendly w-full max-w-sm mt-6 py-4 px-8 bg-emerald-500 text-white font-black text-2xl rounded-2xl border-b-[6px] border-emerald-700">
+                סיום הסיפור <i data-lucide="star" class="w-6 h-6 inline fill-white mb-1"></i>
+            </button>
+        </section>
+
+        <!-- SCREEN 11: Child Summary -->
+        <section id="screen-child-summary" class="screen-fade hidden-screen flex-col h-full p-6 sm:p-10 text-center justify-center items-center">
+            <div class="w-32 h-32 bg-pink-100 rounded-full flex items-center justify-center mb-8 animate-pulse-soft">
+                <i data-lucide="heart-handshake" class="w-20 h-20 text-pink-500"></i>
+            </div>
+            
+            <h2 class="text-4xl sm:text-5xl font-black text-slate-800 mb-6">איזה יופי קראנו יחד!</h2>
+            <p class="text-2xl font-bold text-slate-600 mb-12 max-w-lg leading-relaxed">
+                מותר להרגיש כעס או עצב כשדברים לא מסתדרים.<br>הכי חשוב שאנחנו בוחרים איך להתנהג ולפתור את הבעיה!
+            </p>
+
+            <div class="flex flex-col w-full max-w-sm gap-4">
+                <button onclick="goToScreen('welcome')" class="btn-friendly py-5 px-6 bg-pink-500 text-white font-black text-2xl rounded-[2rem] border-b-[6px] border-pink-700">
+                    לשחק בסיפור חדש
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Adult Info Modal -->
+    <div id="adult-guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-8 shadow-2xl relative text-right">
+            <button onclick="closeAdultModal()" class="absolute top-4 left-4 p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="flex items-center gap-3 border-b-2 border-indigo-100 pb-3 mb-4">
+                <i data-lucide="book-heart" class="w-8 h-8 text-indigo-600"></i>
+                <h2 class="text-2xl font-black text-indigo-800">הדרכה להורה / מתווך</h2>
+            </div>
+            <div class="text-slate-700 text-lg mb-6 leading-relaxed space-y-4">
+                <p>
+                    אפליקציה זו בנויה כספר אינטראקטיבי לעידוד למידה חברתית-רגשית (SEL).
+                </p>
+                <ul class="list-none space-y-3 font-medium bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <li class="flex gap-2"><i data-lucide="mic" class="w-5 h-5 text-indigo-500 shrink-0"></i> קראו את הטקסטים בקול רם ובהטעמה.</li>
+                    <li class="flex gap-2"><i data-lucide="pointer" class="w-5 h-5 text-indigo-500 shrink-0"></i> עודדו את הילד/ה ללחוץ בעצמם על התשובות.</li>
+                    <li class="flex gap-2"><i data-lucide="alert-circle" class="w-5 h-5 text-indigo-500 shrink-0"></i> אם הילד בוחר בפתרון תוקפני (לצעוק/לדחוף) - אל תתקנו מיד. תנו לאפליקציה להראות את התוצאה הטבעית ושוחחו על כך.</li>
+                </ul>
+            </div>
+            <button onclick="closeAdultModal()" class="w-full py-4 bg-indigo-600 text-white font-bold text-xl rounded-xl btn-friendly border-b-4 border-indigo-800">
+                הבנתי, בואו נתחיל
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Web Audio API Sound Synthesizer ---
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSynthTone(freq, type, duration, delay = 0) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + delay + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                console.log("Audio play blocked/failed", e);
+            }
+        }
+
+        // צלילים מותאמים לפי סוג הפעולה
+        const soundEffects = {
+            tap: () => {
+                playSynthTone(523.25, 'sine', 0.1); // C5 quick tap
+            },
+            character: () => {
+                // מנגינה קצרה עולה של בחירת דמות
+                playSynthTone(261.63, 'triangle', 0.15, 0);   // C4
+                playSynthTone(329.63, 'triangle', 0.15, 0.08); // E4
+                playSynthTone(392.00, 'triangle', 0.25, 0.16); // G4
+            },
+            success: () => {
+                // מנגינת הצלחה שמחה ומלודית
+                playSynthTone(392.00, 'sine', 0.1, 0);     // G4
+                playSynthTone(523.25, 'sine', 0.1, 0.08);   // C5
+                playSynthTone(659.25, 'sine', 0.1, 0.16);   // E5
+                playSynthTone(783.99, 'sine', 0.3, 0.24);   // G5
+            },
+            impulsive: () => {
+                // צליל רגוע של 'אופס' המזמין חשיבה (ללא קול מפחיד)
+                playSynthTone(293.66, 'sine', 0.2, 0);     // D4
+                playSynthTone(220.00, 'sine', 0.3, 0.15);    // A3
+            }
+        };
+
+        // State
+        const state = {
+            charName: 'אורי',
+            charType: 'bear',
+            charColor: '#F97316', // Orange
+            gender: 'm',
+            selectedStory: null
+        };
+
+        const characters = [
+            { name: 'אורי', type: 'bear', color: '#F97316', gender: 'm' },
+            { name: 'מיה', type: 'rabbit', color: '#EC4899', gender: 'f' },
+            { name: 'דני', type: 'monkey', color: '#8B5CF6', gender: 'm' },
+            { name: 'שירה', type: 'cat', color: '#06B6D4', gender: 'f' }
+        ];
+
+        // Text Dictionary
+        const stories = {
+            tower: {
+                intro: (n, f) => f 
+                    ? `${n} ישבה על השטיח בגן והשקיעה המון זמן בבניית מגדל קוביות. היא שמה קוביה על קוביה בזהירות, והמגדל יצא גבוה וצבעוני ממש כמו ארמון יפה.`
+                    : `${n} ישב על השטיח בגן והשקיע המון זמן בבניית מגדל קוביות. הוא שם קוביה על קוביה בזהירות, והמגדל יצא גבוה וצבעוני ממש כמו ארמון יפה.`,
+                event: (n, f) => `אבל פתאום, ילד אחר עבר בריצה מהירה, לא שם לב, ונתקע במגדל. טראח! בום! כל הקוביות נפלו והתפזרו לכל עבר. המגדל נהרס לגמרי.`
+            },
+            toy: {
+                intro: (n, f) => f
+                    ? `אחר הצהריים, ${n} שיחקה בחדר עם מכונית צעצוע אדומה שהיא מאוד אוהבת. היא דמיינה שהיא בונה כביש ארוך ונהנתה להסיע את המכונית הלוך ושוב.`
+                    : `אחר הצהריים, ${n} שיחק בחדר עם מכונית צעצוע אדומה שהוא מאוד אוהב. הוא דמיין שהוא בונה כביש ארוך ונהנה להסיע את המכונית הלוך ושוב.`,
+                event: (n, f) => `לפתע, חבר שבא לבקר ניגש, חטף את המכונית מהידיים של ${n} ואמר "עכשיו תורי לשחק בזה!" בלי לבקש רשות בכלל.`
+            },
+            sandbox: {
+                intro: (n, f) => f
+                    ? `בחצר הגן, ${n} ראתה חבורת ילדים בונים יחד ארמון חול ענק. זה נראה ממש כיף, ו-${n} מאוד רצתה להצטרף אליהם ולשחק גם.`
+                    : `בחצר הגן, ${n} ראה חבורת ילדים בונים יחד ארמון חול ענק. זה נראה ממש כיף, ו-${n} מאוד רצה להצטרף אליהם ולשחק גם.`,
+                event: (n, f) => f 
+                    ? `כש-${n} התקרבה ושאלה בשקט "אפשר לשחק איתכם?", אחד הילדים אמר מיד "לא, אי אפשר, אין פה מקום בשבילך, אנחנו כבר המון ילדים".`
+                    : `כש-${n} התקרב ושאל בשקט "אפשר לשחק איתכם?", אחד הילדים אמר מיד "לא, אי אפשר, אין פה מקום בשבילך, אנחנו כבר המון ילדים".`
+            },
+            slide: {
+                intro: (n, f) => f
+                    ? `בגינת השעשועים, ${n} חיכתה בסבלנות רבה בתור למגלשה הגדולה. היא עמדה וחיכתה עד שסוף סוף הגיע התור שלה לטפס על הסולם.`
+                    : `בגינת השעשועים, ${n} חיכה בסבלנות רבה בתור למגלשה הגדולה. הוא עמד וחיכה עד שסוף סוף הגיע התור שלו לטפס על הסולם.`,
+                event: (n, f) => f
+                    ? `בדיוק כשהיא עמדה לטפס, ילדה אחרת הגיעה בריצה, נדחפה קדימה, עקפה את התור וטיפסה מהר על הסולם במקומה. ${n} נשארה למטה מופתעת.`
+                    : `בדיוק כשהוא עמד לטפס, ילד אחר הגיע בריצה, נדחף קדימה, עקף את התור וטיפס מהר על הסולם במקומו. ${n} נשאר למטה מופתע.`
+            },
+            drawing: {
+                intro: (n, f) => f
+                    ? `בפינת היצירה בגן, ${n} ציירה ציור מקסים עם צבעי מים. היא ציירה שמש צהובה, בית עם גג אדום ועץ. היא הייתה מאוד גאה בציור שלה.`
+                    : `בפינת היצירה בגן, ${n} צייר ציור מקסים עם צבעי מים. הוא צייר שמש צהובה, בית עם גג אדום ועץ. הוא היה מאוד גאה בציור שלו.`,
+                event: (n, f) => `פתאום, ילד שישב ליד השולחן הזיז את היד חזק מדי בלי כוונה, והמכחול שלו השאיר קשקוש שחור וארוך ממש באמצע הציור של ${n}.`
+            },
+            laugh: {
+                intro: (n, f) => f
+                    ? `בחצר הגן, ${n} רצה מהר ושמחה לשחק בכדור, אבל פתאום נתקלה באבן קטנה ונפלה על הברכיים. זה קצת כאב ומאוד הבהיל.`
+                    : `בחצר הגן, ${n} רץ מהר ושמח לשחק בכדור, אבל פתאום נתקל באבן קטנה ונפל על הברכיים. זה קצת כאב ומאוד הבהיל.`,
+                event: (n, f) => f
+                    ? `במקום לעזור, שני ילדים שעמדו קרוב התחילו לצחוק בקול רם, להצביע עליה ולהגיד "איזה קטע, היא נפלה!". זה היה מאוד לא נעים.`
+                    : `במקום לעזור, שני ילדים שעמדו קרוב התחילו לצחוק בקול רם, להצביע עליו ולהגיד "איזה קטע, הוא נפל!". זה היה מאוד לא נעים.`
+            }
+        };
+
+        const universalTexts = {
+            consequence_shout: "כשצועקים חזק ועושים רעש, החבר נבהל מאוד. האווירה הופכת ללא נעימה, והבעיה עדיין לא נפתרה.",
+            consequence_push: "כשדוחפים ומשתמשים בידיים, זה יכול ממש להכאיב לחבר! עכשיו שנינו עצובים, וזה לא פתר את הבעיה.",
+            resolution_words: "מעולה! הסברנו במילים ברורות שזה מפריע. החבר הקשיב, עצר, ויחד הצלחנו למצוא פתרון טוב שנעים לשנינו.",
+            resolution_help: "מצוין! הלכנו למבוגר וביקשנו עזרה. המבוגר הקשיב למה שקרה, הרגיע את כולם ועזר לנו לחזור לשחק בנעימות."
+        };
+
+        // --- Character SVG Rendering Helper ---
+        function getCharacterSVG(type, color, emotion) {
+            let ears = '';
+            let faceDetails = '';
+            
+            // עיניים והבעות פנים לפי רגשות
+            let eyes = `<circle cx="40" cy="45" r="4.5" fill="#333" /><circle cx="60" cy="45" r="4.5" fill="#333" />`;
+            let eyebrows = '';
+            let mouth = `<path d="M 42 58 Q 50 64 58 58" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" />`;
+            let tears = '';
+
+            if (emotion === 'happy') {
+                mouth = `<path d="M 38 55 Q 50 68 62 55" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" />`;
+                eyebrows = `<path d="M 32 38 Q 40 34 46 38" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" />
+                             <path d="M 54 38 Q 60 34 68 38" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" />`;
+            } else if (emotion === 'sad') {
+                mouth = `<path d="M 42 62 Q 50 54 58 62" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" />`;
+                eyebrows = `<path d="M 32 36 Q 40 40 46 37" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />
+                             <path d="M 54 37 Q 60 40 68 36" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" />`;
+                tears = `<circle cx="40" cy="54" r="3" fill="#38BDF8" class="animate-tear" />
+                         <circle cx="60" cy="54" r="3" fill="#38BDF8" class="animate-tear" style="animation-delay: 0.5s" />`;
+            } else if (emotion === 'angry') {
+                mouth = `<path d="M 42 61 Q 50 56 58 61" fill="none" stroke="#333" stroke-width="3.5" stroke-linecap="round" />`;
+                eyebrows = `<path d="M 32 36 L 46 42" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" />
+                             <path d="M 54 42 L 68 36" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" />`;
+            } else if (emotion === 'shocked') {
+                eyes = `<circle cx="38" cy="45" r="6" fill="#333" /><circle cx="62" cy="45" r="6" fill="#333" />`;
+                mouth = `<circle cx="50" cy="61" r="7" fill="none" stroke="#333" stroke-width="3" />`;
+                eyebrows = `<path d="M 30 34 Q 38 28 46 34" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" />
+                             <path d="M 54 34 Q 62 28 70 34" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" />`;
+            }
+
+            // אוזניים וצורת פנים ייחודית לפי סוג חיה
+            if (type === 'bear') {
+                ears = `<circle cx="20" cy="25" r="14" fill="${color}" />
+                        <circle cx="20" cy="25" r="7" fill="#FEE2E2" />
+                        <circle cx="80" cy="25" r="14" fill="${color}" />
+                        <circle cx="80" cy="25" r="7" fill="#FEE2E2" />`;
+            } else if (type === 'rabbit') {
+                ears = `<path d="M 22 30 Q 15 -10 28 25" fill="${color}" />
+                        <path d="M 23 30 Q 18 2 26 25" fill="#FEE2E2" />
+                        <path d="M 78 30 Q 85 -10 72 25" fill="${color}" />
+                        <path d="M 77 30 Q 82 2 74 25" fill="#FEE2E2" />`;
+            } else if (type === 'monkey') {
+                ears = `<circle cx="12" cy="50" r="12" fill="${color}" />
+                        <circle cx="12" cy="50" r="6" fill="#FEE2E2" />
+                        <circle cx="88" cy="50" r="12" fill="${color}" />
+                        <circle cx="88" cy="50" r="6" fill="#FEE2E2" />`;
+            } else if (type === 'cat') {
+                ears = `<polygon points="12,35 32,15 36,40" fill="${color}" />
+                        <polygon points="18,33 30,20 32,36" fill="#FEE2E2" />
+                        <polygon points="88,35 68,15 64,40" fill="${color}" />
+                        <polygon points="82,33 70,20 68,36" fill="#FEE2E2" />`;
+                faceDetails = `<line x1="22" y1="52" x2="8" y2="50" stroke="#475569" stroke-width="2" />
+                               <line x1="22" y1="57" x2="6" y2="58" stroke="#475569" stroke-width="2" />
+                               <line x1="78" y1="52" x2="92" y2="50" stroke="#475569" stroke-width="2" />
+                               <line x1="78" y1="57" x2="94" y2="58" stroke="#475569" stroke-width="2" />`;
+            }
+
+            return `
+                <g class="char-group">
+                    ${ears}
+                    <circle cx="50" cy="50" r="38" fill="${color}" />
+                    <circle cx="50" cy="53" r="31" fill="#FFF1F2" opacity="0.15" />
+                    <!-- לחיים ורודות -->
+                    <circle cx="28" cy="53" r="5" fill="#FDA4AF" opacity="0.6" />
+                    <circle cx="72" cy="53" r="5" fill="#FDA4AF" opacity="0.6" />
+                    <!-- פנים דינמיים -->
+                    ${eyes}
+                    ${eyebrows}
+                    ${mouth}
+                    ${faceDetails}
+                    ${tears}
+                    <!-- אף/פה בסיסי -->
+                    <ellipse cx="50" cy="51" rx="5" ry="3.5" fill="#333" />
+                </g>
+            `;
+        }
+
+        // --- SVG Scene Drawing Engine ---
+        function drawScene(containerId, storyKey, stage, customEmotion = null) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            let bg = `<rect width="500" height="280" fill="#F1F5F9" rx="24"/>`;
+            let ground = `<rect y="200" width="500" height="80" fill="#E2E8F0" />`;
+            let extraElements = '';
+            let mainCharX = 250;
+            let mainCharY = 120;
+            let mainCharEmotion = 'happy';
+
+            // קביעת הבעת הפנים לפי השלב בסיפור
+            if (stage === 'intro') {
+                mainCharEmotion = 'happy';
+            } else if (stage === 'event') {
+                mainCharEmotion = (storyKey === 'sandbox' || storyKey === 'laugh') ? 'sad' : 'shocked';
+            } else if (stage === 'consequence') {
+                mainCharEmotion = (customEmotion) ? customEmotion : 'sad';
+            } else if (stage === 'resolution') {
+                mainCharEmotion = 'happy';
+            }
+
+            // יצירת הרקע והאלמנטים לפי סוג הסיפור
+            if (storyKey === 'tower') {
+                bg = `<rect width="500" height="280" fill="#ECFDF5" rx="24"/>`;
+                ground = `<rect y="210" width="500" height="70" fill="#D1FAE5" />`;
+                extraElements = `
+                    <rect x="50" y="100" width="40" height="110" fill="#3B82F6" opacity="0.2" rx="4" />
+                    <circle cx="120" cy="80" r="30" fill="#FCD34D" opacity="0.3" />
+                `;
+                
+                if (stage === 'intro') {
+                    // מגדל עומד ויפה
+                    extraElements += `
+                        <g transform="translate(180, 80)">
+                            <rect x="0" y="90" width="40" height="40" fill="#EF4444" rx="4"/>
+                            <rect x="5" y="50" width="30" height="40" fill="#3B82F6" rx="4"/>
+                            <polygon points="5,50 20,20 35,50" fill="#10B981"/>
+                        </g>
+                    `;
+                    mainCharX = 300;
+                } else if (stage === 'event') {
+                    // מגדל הרוס וילד רץ
+                    extraElements += `
+                        <g transform="translate(180, 80)">
+                            <rect x="-15" y="105" width="40" height="25" fill="#EF4444" rx="4" transform="rotate(-15)"/>
+                            <rect x="40" y="100" width="30" height="30" fill="#3B82F6" rx="4" transform="rotate(25)"/>
+                            <polygon points="5,110 20,80 35,110" fill="#10B981" transform="rotate(65)"/>
+                        </g>
+                        <!-- ילד רץ שפגע במגדל -->
+                        <g transform="translate(60, 110) scale(0.65)">
+                            <circle cx="40" cy="40" r="22" fill="#6366F1" />
+                            <path d="M 20 45 Q 40 30 60 45" fill="none" stroke="#312E81" stroke-width="4" />
+                        </g>
+                    `;
+                    mainCharX = 330;
+                }
+            } else if (storyKey === 'toy') {
+                bg = `<rect width="500" height="280" fill="#FFF5F5" rx="24"/>`;
+                ground = `<rect y="210" width="500" height="70" fill="#FEE2E2" />`;
+                extraElements += `
+                    <rect x="380" y="80" width="60" height="130" fill="#F87171" opacity="0.2" rx="8" />
+                `;
+                
+                if (stage === 'intro') {
+                    // מכונית צעצוע בידיים
+                    extraElements += `
+                        <g transform="translate(190, 160) scale(0.8)">
+                            <rect x="10" y="20" width="50" height="20" fill="#EF4444" rx="6" />
+                            <rect x="20" y="5" width="30" height="16" fill="#3B82F6" rx="4" />
+                            <circle cx="23" cy="38" r="7" fill="#333" />
+                            <circle cx="47" cy="38" r="7" fill="#333" />
+                        </g>
+                    `;
+                    mainCharX = 140;
+                } else if (stage === 'event') {
+                    // חבר חוטף את המכונית
+                    extraElements += `
+                        <g transform="translate(240, 150) scale(0.8)">
+                            <rect x="10" y="20" width="50" height="20" fill="#EF4444" rx="6" />
+                            <rect x="20" y="5" width="30" height="16" fill="#3B82F6" rx="4" />
+                            <circle cx="23" cy="38" r="7" fill="#333" />
+                            <circle cx="47" cy="38" r="7" fill="#333" />
+                        </g>
+                        <!-- חבר חוטף -->
+                        <g transform="translate(320, 100) scale(0.75)">
+                            <circle cx="40" cy="40" r="22" fill="#10B981" />
+                            <path d="M 20 45 Q 40 35 60 45" fill="none" stroke="#064E3B" stroke-width="4" />
+                        </g>
+                    `;
+                    mainCharX = 120;
+                }
+            } else if (storyKey === 'sandbox') {
+                bg = `<rect width="500" height="280" fill="#FFFBEB" rx="24"/>`;
+                ground = `<rect y="190" width="500" height="90" fill="#FEF3C7" />`; // ארגז חול
+                extraElements += `
+                    <ellipse cx="250" cy="230" rx="220" ry="40" fill="#FDE68A" />
+                `;
+                
+                if (stage === 'intro') {
+                    // ארמון חול וקבוצת ילדים בצד
+                    extraElements += `
+                        <path d="M 320 190 L 340 140 L 360 190 Z" fill="#D97706" />
+                        <rect x="330" y="160" width="20" height="30" fill="#B45309" />
+                        <g transform="translate(380, 110) scale(0.6)">
+                            <circle cx="40" cy="40" r="22" fill="#EC4899" />
+                        </g>
+                        <g transform="translate(420, 115) scale(0.6)">
+                            <circle cx="40" cy="40" r="22" fill="#3B82F6" />
+                        </g>
+                    `;
+                    mainCharX = 120;
+                } else if (stage === 'event') {
+                    // ילד אחד מגרש / אומר לא
+                    extraElements += `
+                        <path d="M 320 190 L 340 140 L 360 190 Z" fill="#D97706" />
+                        <g transform="translate(250, 105) scale(0.7)">
+                            <circle cx="40" cy="40" r="22" fill="#3B82F6" />
+                            <path d="M 15 35 Q 35 55 55 35" fill="none" stroke="#1E3A8A" stroke-width="4" />
+                        </g>
+                        <g transform="translate(410, 110) scale(0.6)">
+                            <circle cx="40" cy="40" r="22" fill="#EC4899" />
+                        </g>
+                    `;
+                    mainCharX = 120;
+                }
+            } else if (storyKey === 'slide') {
+                bg = `<rect width="500" height="280" fill="#F0F9FF" rx="24"/>`;
+                ground = `<rect y="210" width="500" height="70" fill="#E0F2FE" />`;
+                // מגלשה בסיסית
+                extraElements += `
+                    <path d="M 280 100 L 420 210" stroke="#94A3B8" stroke-width="12" stroke-linecap="round" />
+                    <line x1="280" y1="100" x2="280" y2="210" stroke="#64748B" stroke-width="8" />
+                    <line x1="260" y1="130" x2="280" y2="130" stroke="#64748B" stroke-width="4" />
+                    <line x1="260" y1="160" x2="280" y2="160" stroke="#64748B" stroke-width="4" />
+                    <line x1="260" y1="190" x2="280" y2="190" stroke="#64748B" stroke-width="4" />
+                `;
+                
+                if (stage === 'intro') {
+                    mainCharX = 210;
+                } else if (stage === 'event') {
+                    // ילד אחר טיפס ראשון
+                    extraElements += `
+                        <g transform="translate(270, 45) scale(0.65)">
+                            <circle cx="40" cy="40" r="22" fill="#F43F5E" />
+                        </g>
+                    `;
+                    mainCharX = 140;
+                }
+            } else if (storyKey === 'drawing') {
+                bg = `<rect width="500" height="280" fill="#FAF5FF" rx="24"/>`;
+                ground = `<rect y="200" width="500" height="80" fill="#F3E8FF" />`;
+                // שולחן ציור
+                extraElements += `
+                    <rect x="80" y="170" width="340" height="15" fill="#D8B4FE" rx="4" />
+                    <line x1="100" y1="185" x2="100" y2="250" stroke="#C084FC" stroke-width="8" />
+                    <line x1="400" y1="185" x2="400" y2="250" stroke="#C084FC" stroke-width="8" />
+                `;
+                
+                if (stage === 'intro') {
+                    // דף עם שמש ועץ
+                    extraElements += `
+                        <g transform="translate(180, 120)">
+                            <rect width="80" height="50" fill="#FFF" stroke="#E9D5FF" stroke-width="2" rx="4" />
+                            <circle cx="20" cy="18" r="8" fill="#FBBF24" />
+                            <rect x="55" y="25" width="8" height="20" fill="#78350F" />
+                            <circle cx="59" cy="22" r="10" fill="#22C55E" />
+                        </g>
+                    `;
+                    mainCharX = 130;
+                } else if (stage === 'event') {
+                    // דף מקושקש ושאר מכחול
+                    extraElements += `
+                        <g transform="translate(180, 120)">
+                            <rect width="80" height="50" fill="#FFF" stroke="#E9D5FF" stroke-width="2" rx="4" />
+                            <circle cx="20" cy="18" r="8" fill="#FBBF24" />
+                            <rect x="55" y="25" width="8" height="20" fill="#78350F" />
+                            <circle cx="59" cy="22" r="10" fill="#22C55E" />
+                            <!-- קשקוש שחור -->
+                            <path d="M 10 30 Q 40 10 70 35" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round" />
+                        </g>
+                        <!-- החבר המקשקש בצד -->
+                        <g transform="translate(350, 90) scale(0.65)">
+                            <circle cx="40" cy="40" r="22" fill="#EC4899" />
+                        </g>
+                    `;
+                    mainCharX = 120;
+                }
+            } else if (storyKey === 'laugh') {
+                bg = `<rect width="500" height="280" fill="#EEF2FF" rx="24"/>`;
+                ground = `<rect y="210" width="500" height="70" fill="#E0E7FF" />`;
+                extraElements += `
+                    <circle cx="80" cy="220" r="15" fill="#F43F5E" />
+                    <path d="M 400 210 Q 420 180 440 210 Z" fill="#10B981" />
+                `;
+                
+                if (stage === 'intro') {
+                    extraElements += `
+                        <ellipse cx="200" cy="225" rx="8" ry="4" fill="#64748B" />
+                    `;
+                    mainCharX = 150;
+                    mainCharY = 160; 
+                } else if (stage === 'event') {
+                    extraElements += `
+                        <g transform="translate(320, 110) scale(0.6)">
+                            <circle cx="40" cy="40" r="22" fill="#F59E0B" />
+                            <path d="M 10 30 Q 30 10 50 30" fill="none" stroke="#B45309" stroke-width="5" stroke-linecap="round" />
+                        </g>
+                        <g transform="translate(380, 120) scale(0.6)">
+                            <circle cx="40" cy="40" r="22" fill="#10B981" />
+                            <path d="M 10 30 Q 30 10 50 30" fill="none" stroke="#047857" stroke-width="5" stroke-linecap="round" />
+                        </g>
+                        <ellipse cx="200" cy="225" rx="8" ry="4" fill="#64748B" />
+                    `;
+                    mainCharX = 150;
+                    mainCharY = 160;
+                }
+            }
+
+            // סצנות השלכות ותוצאות
+            if (stage === 'consequence') {
+                bg = `<rect width="500" height="280" fill="#FFF1F2" rx="24"/>`;
+                ground = `<rect y="210" width="500" height="70" fill="#FFE4E6" />`;
+                
+                if (customEmotion === 'angry') {
+                    // כעס וצעקות
+                    extraElements += `
+                        <path d="M 230 110 L 200 90 L 210 120 Z" fill="#EF4444" />
+                        <text x="170" y="85" font-family="'Rubik'" font-weight="bold" font-size="20" fill="#EF4444">די!!</text>
+                    `;
+                } else {
+                    // דחיפה או השפעה פיזית
+                    extraElements += `
+                        <line x1="200" y1="130" x2="160" y2="130" stroke="#EF4444" stroke-width="6" stroke-linecap="round" />
+                        <line x1="170" y1="120" x2="160" y2="130" stroke="#EF4444" stroke-width="6" stroke-linecap="round" />
+                        <line x1="170" y1="140" x2="160" y2="130" stroke="#EF4444" stroke-width="6" stroke-linecap="round" />
+                    `;
+                }
+                mainCharX = 250;
+            } else if (stage === 'resolution') {
+                bg = `<rect width="500" height="280" fill="#ECFDF5" rx="24"/>`;
+                ground = `<rect y="210" width="500" height="70" fill="#D1FAE5" />`;
+                // לבבות קטנים באוויר
+                extraElements += `
+                    <path d="M 120 80 Q 110 65 120 55 Q 130 65 120 80 Z" fill="#F43F5E" />
+                    <path d="M 380 60 Q 370 45 380 35 Q 390 45 380 60 Z" fill="#F43F5E" />
+                `;
+                mainCharX = 250;
+            }
+
+            const charSVG = getCharacterSVG(state.charType, state.charColor, mainCharEmotion);
+
+            container.innerHTML = `
+                <svg viewBox="0 0 500 280" width="100%" height="100%" class="rounded-[2rem]">
+                    ${bg}
+                    ${ground}
+                    ${extraElements}
+                    <g transform="translate(${mainCharX - 50}, ${mainCharY - 50})">
+                        ${charSVG}
+                    </g>
+                </svg>
+            `;
+        }
+
+        // --- Screen Navigation ---
+        function goToScreen(screenId) {
+            soundEffects.tap();
+            initAudio(); // Activate context on touch
+
+            document.querySelectorAll('section').forEach(s => {
+                s.classList.remove('active-screen');
+                s.classList.add('hidden-screen');
+            });
+
+            const nextScreen = document.getElementById(`screen-${screenId}`);
+            if (nextScreen) {
+                nextScreen.classList.remove('hidden-screen');
+                nextScreen.classList.add('active-screen');
+            }
+
+            // Run setups if needed
+            if (screenId === 'character-selection') {
+                renderCharacterSelection();
+            } else if (screenId === 'story-intro') {
+                const story = stories[state.selectedStory];
+                document.getElementById('story-intro-text').innerText = story.intro(state.charName, state.gender === 'f');
+                drawScene('scene-intro', state.selectedStory, 'intro');
+            } else if (screenId === 'story-event') {
+                const story = stories[state.selectedStory];
+                document.getElementById('story-event-text').innerText = story.event(state.charName, state.gender === 'f');
+                drawScene('scene-event', state.selectedStory, 'event');
+            } else if (screenId === 'emotion-question') {
+                setupEmotionQuestion();
+            } else if (screenId === 'action-question') {
+                setupActionQuestion();
+            }
+        }
+
+        // --- Character Selection Grid ---
+        function renderCharacterSelection() {
+            const grid = document.getElementById('char-selection-grid');
+            grid.innerHTML = '';
+            
+            characters.forEach(char => {
+                const card = document.createElement('button');
+                card.className = "btn-friendly bg-white border-4 border-slate-200 hover:border-pink-300 rounded-[2rem] p-4 flex flex-col items-center gap-3 group focus:outline-none";
+                card.onclick = () => selectCharacter(char);
+
+                const charSVG = getCharacterSVG(char.type, char.color, 'happy');
+
+                card.innerHTML = `
+                    <div class="w-24 h-24 group-hover:scale-105 transition-transform">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">${charSVG}</svg>
+                    </div>
+                    <span class="font-black text-2xl text-slate-700">${char.name}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectCharacter(char) {
+            state.charName = char.name;
+            state.charType = char.type;
+            state.charColor = char.color;
+            state.gender = char.gender;
+            
+            soundEffects.character(); // Play character pick sound
+            goToScreen('story-selection');
+        }
+
+        function selectStory(storyKey) {
+            state.selectedStory = storyKey;
+            goToScreen('story-intro');
+        }
+
+        // --- Emotion Step ---
+        function setupEmotionQuestion() {
+            const prompt = document.getElementById('emotion-prompt-text');
+            const term = state.gender === 'f' ? 'מרגישה' : 'מרגיש';
+            prompt.innerText = `מה ${state.charName} ${term} עכשיו?`;
+
+            // Reset UI
+            document.getElementById('emotion-feedback').classList.add('hidden');
+            document.getElementById('emotion-next-step').classList.add('hidden');
+            document.querySelectorAll('.emotion-btn').forEach(btn => {
+                btn.style.opacity = '1';
+                btn.classList.remove('border-green-500', 'border-rose-400', 'border-slate-200');
+            });
+        }
+
+        function selectEmotion(emotionKey, textFeedback) {
+            const feedback = document.getElementById('emotion-feedback');
+            feedback.innerText = textFeedback;
+            feedback.classList.remove('hidden');
+
+            const isCorrect = (emotionKey !== 'joy'); // Joy is the only mismatch here
+
+            if (isCorrect) {
+                soundEffects.success();
+                document.getElementById('emotion-next-step').classList.remove('hidden');
+            } else {
+                soundEffects.impulsive();
+                document.getElementById('emotion-next-step').classList.add('hidden');
+            }
+        }
+
+        // --- Action Step ---
+        function setupActionQuestion() {
+            // Nothing special needed here, grid ready
+        }
+
+        function selectAction(actionKey) {
+            // Navigate to consequence
+            const nextBtn = document.getElementById('consequence-next-btn');
+            const reflection = document.getElementById('consequence-reflection');
+            const textElem = document.getElementById('consequence-text');
+
+            reflection.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+
+            if (actionKey === 'shout') {
+                soundEffects.impulsive();
+                textElem.innerText = universalTexts.consequence_shout;
+                drawScene('scene-consequence', state.selectedStory, 'consequence', 'angry');
+                reflection.classList.remove('hidden');
+            } else if (actionKey === 'push') {
+                soundEffects.impulsive();
+                textElem.innerText = universalTexts.consequence_push;
+                drawScene('scene-consequence', state.selectedStory, 'consequence', 'sad');
+                reflection.classList.remove('hidden');
+            } else if (actionKey === 'words') {
+                soundEffects.success();
+                textElem.innerText = universalTexts.resolution_words;
+                drawScene('scene-consequence', state.selectedStory, 'resolution', 'happy');
+                
+                // Jump straight to complete/resolution page
+                setTimeout(() => {
+                    goToBetterOutcome('words');
+                }, 1000);
+                return;
+            } else if (actionKey === 'help') {
+                soundEffects.success();
+                textElem.innerText = universalTexts.resolution_help;
+                drawScene('scene-consequence', state.selectedStory, 'resolution', 'happy');
+                
+                // Jump straight to complete/resolution page
+                setTimeout(() => {
+                    goToBetterOutcome('help');
+                }, 1000);
+                return;
+            }
+
+            goToScreen('consequence');
+        }
+
+        function answerReflection(val) {
+            soundEffects.tap();
+            const nextBtn = document.getElementById('consequence-next-btn');
+            nextBtn.onclick = () => goToScreen('try-again');
+            nextBtn.innerText = "ננסה משהו אחר";
+            nextBtn.classList.remove('hidden');
+        }
+
+        function goToBetterOutcome(type) {
+            const textElem = document.getElementById('better-outcome-text');
+            if (type === 'words') {
+                textElem.innerText = universalTexts.resolution_words;
+            } else {
+                textElem.innerText = universalTexts.resolution_help;
+            }
+
+            drawScene('scene-resolution', state.selectedStory, 'resolution');
+            goToScreen('better-outcome');
+        }
+
+        // --- Adult Modal ---
+        function openAdultModal() {
+            soundEffects.tap();
+            document.getElementById('adult-guide-modal').classList.remove('hidden');
+        }
+        function closeAdultModal() {
+            soundEffects.tap();
+            document.getElementById('adult-guide-modal').classList.add('hidden');
+        }
+
+        // Initialize Lucide Icons on start
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
